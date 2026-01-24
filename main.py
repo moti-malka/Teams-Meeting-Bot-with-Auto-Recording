@@ -202,10 +202,20 @@ async def list_calls():
     List all calls.
     
     Returns:
-    - Dictionary of call_id -> call data
+    - calls: List of call objects with standardized property names
     """
-    calls = call_store.list_calls()
-    return {"calls": calls}
+    calls_dict = call_store.list_calls()
+    calls_list = [
+        {
+            "call_id": call_id,
+            "call_state": call_data.get("state", "unknown"),
+            "meeting_url": call_data.get("meeting_url", ""),
+            "created_at": call_data.get("started_at", ""),
+            "meeting_id": call_data.get("meeting_id", "")
+        }
+        for call_id, call_data in calls_dict.items()
+    ]
+    return {"calls": calls_list}
 
 
 @app.get("/api/calls/discover")
@@ -454,8 +464,8 @@ async def get_stats():
     
     return {
         "total_calls": len(calls),
-        "active_calls": active_calls,
-        "bot_status": "running",
+        "active_calls": len(calls),
+        "status": "running",
         "timestamp": datetime.utcnow().isoformat()
     }
 
