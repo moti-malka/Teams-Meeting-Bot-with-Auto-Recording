@@ -1,0 +1,51 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.16/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.16",
+  "version": "1.0.0",
+  "id": "ea917d17-7e9f-417e-862c-67057ef498da",
+  "packageName": "com.yourcompany.meetingbot",
+  "developer": {
+    "name": "Your Company Name",
+    "websiteUrl": "https://yourcompany.com",
+    "privacyUrl": "https://yourcompany.com/privacy",
+    "termsOfUseUrl": "https://yourcompany.com/terms"
+  },
+  "name": {
+    "short": "Meeting Bot",
+    "full": "Teams Meeting Join Bot"
+  },
+  "description": {
+    "short": "Bot that joins Teams meetings",
+    "full": "A bot that can create and join Microsoft Teams meetings using Microsoft Graph Cloud Communications API"
+  },
+  "icons": {
+    "outline": "outline.png",
+    "color": "color.png"
+  },
+  "accentColor": "#FFFFFF",
+  "bots": [
+    {
+      "botId": "ea917d17-7e9f-417e-862c-67057ef498da",
+      "scopes": [
+        "personal",
+        "team",
+        "groupchat"
+      ],
+      "supportsFiles": false,
+      "isNotificationOnly": false,
+      "supportsCalling": true,
+      "supportsVideo": true
+    }
+  ],
+  "permissions": [
+    "identity",
+    "messageTeamMembers"
+  ],
+  "validDomains": [
+    "unmincing-presystematic-suzanna.ngrok-free.dev"
+  ],
+  "webApplicationInfo": {
+    "id": "ea917d17-7e9f-417e-862c-67057ef498da",
+    "resource": "https://RscPermission"
+  }
+}

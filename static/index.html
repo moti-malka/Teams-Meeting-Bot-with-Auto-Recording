@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teams Meeting Bot - Control Panel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+        }
+        
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            color: #555;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+        
+        input[type="text"],
+        input[type="datetime-local"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+            font-family: inherit;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+        
+        .result.success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        
+        .result.error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        
+        .result pre {
+            background: rgba(0, 0, 0, 0.05);
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+            margin-top: 10px;
+            font-size: 12px;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+        
+        .status-badge.running {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-badge.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .calls-list {
+            margin-top: 15px;
+        }
+        
+        .call-item {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .call-item strong {
+            color: #333;
+        }
+        
+        .call-item .call-state {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-left: 8px;
+            text-transform: uppercase;
+        }
+        
+        .call-state.established {
+            background: #28a745;
+            color: white;
+        }
+        
+        .call-state.establishing {
+            background: #ffc107;
+            color: #333;
+        }
+        
+        .call-state.terminated {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            color: #667eea;
+            margin-top: 10px;
+        }
+        
+        .emoji {
+            font-size: 1.5rem;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-box .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .stat-box .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+        }
+        
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 14px;
+            width: auto;
+            display: inline-block;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .button-group .btn {
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 Teams Meeting Bot</h1>
+            <p>Create meetings and make the bot join them</p>
+        </div>
+        
+        <!-- Bot Statistics Card -->
+        <div class="card">
+            <h2><span class="emoji">📊</span> Bot Statistics</h2>
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-box">
+                    <div class="stat-number" id="totalCalls">0</div>
+                    <div class="stat-label">Active Calls</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number" id="botStatus">🟢</div>
+                    <div class="stat-label">Bot Status</div>
+                </div>
+            </div>
+            <div class="button-group">
+                <button class="btn" onclick="refreshStats()">
+                    🔄 Refresh Stats
+                </button>
+                <button class="btn btn-danger" onclick="exitAllCalls()">
+                    🚪 Exit All Meetings
+                </button>
+            </div>
+            <div class="button-group" style="margin-top: 10px;">
+                <button class="btn" onclick="discoverCalls()" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);">
+                    🔍 Discover All Active Calls
+                </button>
+                <button class="btn btn-danger" onclick="discoverAndExitAll()">
+                    💥 Discover & Exit All
+                </button>
+            </div>
+            <div class="result" id="statsResult"></div>
+        </div>
+        
+        <!-- Join Meeting Card -->
+        <div class="card">
+            <h2><span class="emoji">🎤</span> Join Meeting</h2>
+            <div class="form-group">
+                <label for="joinUrl">Teams Meeting Join URL</label>
+                <textarea 
+                    id="joinUrl" 
+                    placeholder="Paste your Teams meeting link here...&#10;Example: https://teams.microsoft.com/l/meetup-join/19%3ameeting_..."
+                ></textarea>
+            </div>
+            <button class="btn" onclick="joinMeeting()">
+                Join Meeting Now
+            </button>
+            <div class="loading" id="joinLoading">
+                <p>⏳ Making bot join the meeting...</p>
+            </div>
+            <div class="result" id="joinResult"></div>
+        </div>
+        
+        <!-- Create Meeting Card -->
+        <div class="card">
+            <h2><span class="emoji">➕</span> Create New Meeting</h2>
+            <div class="form-group">
+                <label for="subject">Meeting Subject</label>
+                <input type="text" id="subject" placeholder="Team Standup" value="Test Meeting">
+            </div>
+            <div class="form-group">
+                <label for="startTime">Start Time</label>
+                <input type="datetime-local" id="startTime">
+            </div>
+            <div class="form-group">
+                <label for="endTime">End Time</label>
+                <input type="datetime-local" id="endTime">
+            </div>
+            <button class="btn btn-secondary" onclick="createMeeting()">
+                Create Meeting
+            </button>
+            <div class="loading" id="createLoading">
+                <p>⏳ Creating meeting...</p>
+            </div>
+            <div class="result" id="createResult"></div>
+        </div>
+        
+        <!-- Manual Exit Card -->
+        <div class="card">
+            <h2><span class="emoji">🔧</span> Manual Exit from Meeting</h2>
+            <p style="color: #666; margin-bottom: 15px; font-size: 14px;">
+                If the bot is stuck in meetings from before restart, enter the call ID to force exit.
+            </p>
+            <div class="form-group">
+                <label for="manualCallId">Call ID (from Teams meeting or logs)</label>
+                <input type="text" id="manualCallId" placeholder="e.g., 02003d80-8906-4779-ad12-80db39cf28bd">
+            </div>
+            <button class="btn btn-danger" onclick="manualExitCall()">
+                Force Exit from This Call
+            </button>
+            <div class="result" id="manualExitResult"></div>
+        </div>
+        
+        <!-- Join and Exit Card (for stuck meetings) -->
+        <div class="card">
+            <h2><span class="emoji">🔄</span> Join & Immediately Exit</h2>
+            <p style="color: #666; margin-bottom: 15px; font-size: 14px;">
+                <strong>For stuck meetings:</strong> Paste the Teams meeting join URL below. 
+                The bot will join the meeting and immediately exit, removing itself from the participant list.
+            </p>
+            <div class="form-group">
+                <label for="cleanupJoinUrl">Teams Meeting Join URL</label>
+                <input type="text" id="cleanupJoinUrl" placeholder="https://teams.microsoft.com/meet/...">
+            </div>
+            <button class="btn btn-warning" onclick="joinAndExit()">
+                Join & Exit This Meeting
+            </button>
+            <div class="loading" id="cleanupLoading">
+                <p>⏳ Processing...</p>
+            </div>
+            <div class="result" id="cleanupResult"></div>
+        </div>
+        
+        <!-- Active Calls Card -->
+        <div class="card">
+            <h2><span class="emoji">📞</span> Active Calls</h2>
+            <button class="btn" onclick="refreshCalls()">
+                Refresh Calls List
+            </button>
+            <div class="calls-list" id="callsList">
+                <p style="color: #999; text-align: center; padding: 20px;">
+                    Click "Refresh" to see active calls
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Set default times (now + 5 minutes to now + 1 hour)
+        const now = new Date();
+        const start = new Date(now.getTime() + 5 * 60000);
+        const end = new Date(now.getTime() + 65 * 60000);
+        
+        document.getElementById('startTime').value = start.toISOString().slice(0, 16);
+        document.getElementById('endTime').value = end.toISOString().slice(0, 16);
+        
+        async function joinMeeting() {
+            const joinUrl = document.getElementById('joinUrl').value.trim();
+            const resultDiv = document.getElementById('joinResult');
+            const loadingDiv = document.getElementById('joinLoading');
+            
+            if (!joinUrl) {
+                showResult(resultDiv, 'error', 'Please enter a meeting URL');
+                return;
+            }
+            
+            loadingDiv.style.display = 'block';
+            resultDiv.style.display = 'none';
+            
+            try {
+                const response = await fetch('/api/join', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        join_web_url: joinUrl
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showResult(resultDiv, 'success', 
+                        `✅ Bot joined the meeting!<br><br>` +
+                        `<strong>Call ID:</strong> ${data.call_id}<br>` +
+                        `<strong>State:</strong> ${data.call_state}<br><br>` +
+                        `<small>The bot is now in the meeting. Check your Teams to see it as a participant.</small>`
+                    );
+                    // Auto refresh calls after 2 seconds
+                    setTimeout(refreshCalls, 2000);
+                } else {
+                    showResult(resultDiv, 'error', 
+                        `❌ Failed to join meeting<br><br>${data.detail || JSON.stringify(data)}`
+                    );
+                }
+            } catch (error) {
+                showResult(resultDiv, 'error', 
+                    `❌ Error: ${error.message}<br><br>Make sure the bot is running and configured correctly.`
+                );
+            } finally {
+                loadingDiv.style.display = 'none';
+            }
+        }
+        
+        async function createMeeting() {
+            const subject = document.getElementById('subject').value.trim();
+            const startTime = document.getElementById('startTime').value;
+            const endTime = document.getElementById('endTime').value;
+            const resultDiv = document.getElementById('createResult');
+            const loadingDiv = document.getElementById('createLoading');
+            
+            if (!subject || !startTime || !endTime) {
+                showResult(resultDiv, 'error', 'Please fill in all fields');
+                return;
+            }
+            
+            loadingDiv.style.display = 'block';
+            resultDiv.style.display = 'none';
+            
+            try {
+                const response = await fetch('/api/meetings', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        subject: subject,
+                        start_datetime: new Date(startTime).toISOString(),
+                        end_datetime: new Date(endTime).toISOString()
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showResult(resultDiv, 'success', 
+                        `✅ Meeting created successfully!<br><br>` +
+                        `<strong>Meeting ID:</strong> ${data.meeting_id}<br>` +
+                        `<strong>Join URL:</strong><br>` +
+                        `<textarea readonly style="width: 100%; padding: 8px; margin-top: 5px; font-size: 11px; height: 60px;">${data.join_web_url}</textarea><br><br>` +
+                        `<small>Copy the URL above and use it to join the meeting, or paste it in the "Join Meeting" section above.</small>`
+                    );
+                    
+                    // Auto-fill join URL
+                    document.getElementById('joinUrl').value = data.join_web_url;
+                } else {
+                    showResult(resultDiv, 'error', 
+                        `❌ Failed to create meeting<br><br>${data.detail || JSON.stringify(data)}`
+                    );
+                }
+            } catch (error) {
+                showResult(resultDiv, 'error', 
+                    `❌ Error: ${error.message}<br><br>Make sure the bot is running and Azure is configured correctly.`
+                );
+            } finally {
+                loadingDiv.style.display = 'none';
+            }
+        }
+        
+        async function refreshCalls() {
+            const callsList = document.getElementById('callsList');
+            callsList.innerHTML = '<p style="color: #999; text-align: center; padding: 20px;">⏳ Loading...</p>';
+            
+            try {
+                const response = await fetch('/api/calls');
+                const data = await response.json();
+                
+                if (response.ok && data.calls) {
+                    const calls = Object.entries(data.calls);
+                    
+                    if (calls.length === 0) {
+                        callsList.innerHTML = '<p style="color: #999; text-align: center; padding: 20px;">No active calls</p>';
+                    } else {
+                        callsList.innerHTML = calls.map(([callId, callData]) => `
+                            <div class="call-item">
+                                <strong>Call ID:</strong> ${callId.substring(0, 20)}...<br>
+                                <strong>State:</strong> <span class="call-state ${callData.state}">${callData.state}</span><br>
+                                <strong>Meeting:</strong> <small>${callData.meeting_url ? callData.meeting_url.substring(0, 60) + '...' : 'N/A'}</small><br>
+                                <strong>Started:</strong> ${new Date(callData.started_at).toLocaleString()}
+                            </div>
+                        `).join('');
+                    }
+                } else {
+                    callsList.innerHTML = '<p style="color: #dc3545; text-align: center; padding: 20px;">❌ Failed to load calls</p>';
+                }
+            } catch (error) {
+                callsList.innerHTML = `<p style="color: #dc3545; text-align: center; padding: 20px;">❌ Error: ${error.message}</p>`;
+            }
+        }
+        
+        async function refreshStats() {
+            try {
+                const response = await fetch('/api/stats');
+                const data = await response.json();
+                
+                if (response.ok) {
+                    document.getElementById('totalCalls').textContent = data.total_calls;
+                    document.getElementById('botStatus').textContent = data.bot_status === 'running' ? '🟢' : '🔴';
+                    
+                    // Also refresh the calls list
+                    await refreshCalls();
+                }
+            } catch (error) {
+                console.error('Failed to refresh stats:', error);
+            }
+        }
+        
+        async function exitAllCalls() {
+            const resultDiv = document.getElementById('statsResult');
+            
+            if (!confirm('Are you sure you want to exit from ALL active meetings?')) {
+                return;
+            }
+            
+            resultDiv.innerHTML = '<p style="text-align: center;">⏳ Exiting all meetings...</p>';
+            resultDiv.className = 'result';
+            resultDiv.style.display = 'block';
+            
+            try {
+                const response = await fetch('/api/calls/exit-all', {
+                    method: 'POST'
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showResult(resultDiv, 'success', 
+                        `✅ Successfully exited ${data.exited_count} meeting(s)<br>` +
+                        (data.failed_count > 0 ? `⚠️ Failed to exit ${data.failed_count} meeting(s)<br>` : '') +
+                        `<small>Total calls processed: ${data.total_calls}</small>`
+                    );
+                    
+                    // Refresh stats and calls after 2 seconds
+                    setTimeout(async () => {
+                        await refreshStats();
+                        await refreshCalls();
+                    }, 2000);
+                } else {
+                    showResult(resultDiv, 'error', 
+                        `❌ Failed to exit meetings<br><br>${data.detail || JSON.stringify(data)}`
+                    );
+                }
+            } catch (error) {
+                showResult(resultDiv, 'error', 
+                    `❌ Error: ${error.message}`
+                );
+            }
+        }
+        
+        async function manualExitCall() {
+            const callId = document.getElementById('manualCallId').value.trim();
+            const resultDiv = document.getElementById('manualExitResult');
+            
+            if (!callId) {
+                showResult(resultDiv, 'error', 'Please enter a call ID');
+                return;
+            }
+            
+            if (!confirm(`Are you sure you want to exit from call: ${callId.substring(0, 20)}...?`)) {
+                return;
+            }
+            
+            resultDiv.innerHTML = '<p style="text-align: center;">⏳ Exiting from meeting...</p>';
+            resultDiv.className = 'result';
+            resultDiv.style.display = 'block';
+            
+            try {
+                const response = await fetch(`/api/calls/${callId}`, {
+                    method: 'DELETE'
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showResult(resultDiv, 'success', 
+                        `✅ Successfully exited from meeting!<br>` +
+                        `<strong>Call ID:</strong> ${callId.substring(0, 30)}...<br>` +
+                        `<small>${data.message || 'Bot has left the meeting'}</small>`
+                    );
+                    
+                    document.getElementById('manualCallId').value = '';
+                    
+                    // Refresh stats and calls after 2 seconds
+                    setTimeout(async () => {
+                        await refreshStats();
+                        await refreshCalls();
+                    }, 2000);
+                } else {
+                    showResult(resultDiv, 'error', 
+                        `❌ Failed to exit from meeting<br><br>${data.detail || JSON.stringify(data)}`
+                    );
+                }
+            } catch (error) {
+                showResult(resultDiv, 'error', 
+                    `❌ Error: ${error.message}`
+                );
+            }
+        }
+        
+        async function joinAndExit() {
+            const joinUrl = document.getElementById('cleanupJoinUrl').value.trim();
+            const resultDiv = document.getElementById('cleanupResult');
+            const loadingDiv = document.getElementById('cleanupLoading');
+            
+            if (!joinUrl) {
+                showResult(resultDiv, 'error', 'Please enter a Teams meeting join URL');
+                return;
+            }
+            
+            if (!joinUrl.includes('teams.microsoft.com')) {
+                showResult(resultDiv, 'error', 'Please enter a valid Teams meeting URL');
+                return;
+            }
+            
+            if (!confirm('The bot will join this meeting and immediately exit. Continue?')) {
+                return;
+            }
+            
+            loadingDiv.style.display = 'block';
+            resultDiv.style.display = 'none';
+            
+            try {
+                const response = await fetch('/api/join-and-exit', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        join_web_url: joinUrl
+                    })
+                });
+                
+                const data = await response.json();
+                loadingDiv.style.display = 'none';
+                
+                if (response.ok) {
+                    showResult(resultDiv, 'success', 
+                        `✅ ${data.message}<br>` +
+                        `<strong>Call ID:</strong> ${data.call_id}<br>` +
+                        `<strong>Joined:</strong> ${data.joined ? '✅' : '❌'}<br>` +
+                        `<strong>Exited:</strong> ${data.exited ? '✅' : '❌'}<br>` +
+                        `<small>The bot has been removed from this meeting</small>`
+                    );
+                    
+                    document.getElementById('cleanupJoinUrl').value = '';
+                    
+                    // Refresh stats after 2 seconds
+                    setTimeout(refreshStats, 2000);
+                } else {
+                    showResult(resultDiv, 'error', 
+                        `❌ Failed to join and exit<br><br>${data.detail || JSON.stringify(data)}`
+                    );
+                }
+            } catch (error) {
+                loadingDiv.style.display = 'none';
+                showResult(resultDiv, 'error', 
+                    `❌ Error: ${error.message}`
+                );
+            }
+        }
+        
+        async function discoverCalls() {
+            const resultDiv = document.getElementById('statsResult');
+            
+            resultDiv.innerHTML = '<p style="text-align: center;">🔍 Discovering active calls from Microsoft Graph...</p>';
+            resultDiv.className = 'result';
+            resultDiv.style.display = 'block';
+            
+            try {
+                const response = await fetch('/api/calls/discover');
+                const data = await response.json();
+                
+                if (response.ok) {
+                    if (data.discovered_count === 0) {
+                        showResult(resultDiv, 'success', 
+                            `✅ No active calls found!<br>` +
+                            `<small>The bot is not in any meetings right now.</small>`
+                        );
+                    } else {
+                        const callsList = data.calls.map(call => 
+                            `<div style="background: #f8f9fa; padding: 10px; border-radius: 4px; margin: 5px 0;">
+                                <strong>Call ID:</strong> ${call.call_id}<br>
+                                <strong>State:</strong> ${call.state}<br>
+                                <strong>Direction:</strong> ${call.direction}
+                            </div>`
+                        ).join('');
+                        
+                        showResult(resultDiv, 'success', 
+                            `🔍 Found ${data.discovered_count} active call(s)!<br><br>` +
+                            callsList +
+                            `<br><small>Use "Discover & Exit All" to exit from all of these.</small>`
+                        );
+                    }
+                    
+                    // Refresh stats
+                    await refreshStats();
+                } else {
+                    showResult(resultDiv, 'error', 
+                        `❌ Failed to discover calls<br><br>${data.error || data.detail || JSON.stringify(data)}`
+                    );
+                }
+            } catch (error) {
+                showResult(resultDiv, 'error', 
+                    `❌ Error: ${error.message}`
+                );
+            }
+        }
+        
+        async function discoverAndExitAll() {
+            const resultDiv = document.getElementById('statsResult');
+            
+            if (!confirm('This will discover ALL active calls from Microsoft Graph and exit from them. Are you sure?')) {
+                return;
+            }
+            
+            resultDiv.innerHTML = '<p style="text-align: center;">🔍 Discovering and exiting all meetings...</p>';
+            resultDiv.className = 'result';
+            resultDiv.style.display = 'block';
+            
+            try {
+                const response = await fetch('/api/calls/discover-and-exit-all', {
+                    method: 'POST'
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showResult(resultDiv, 'success', 
+                        `✅ Successfully processed ${data.discovered_count} call(s)!<br>` +
+                        `🚪 Exited: ${data.exited_count}<br>` +
+                        (data.failed_count > 0 ? `⚠️ Failed: ${data.failed_count}<br>` : '') +
+                        `<small>All discovered meetings have been processed.</small>`
+                    );
+                    
+                    // Refresh stats and calls after 2 seconds
+                    setTimeout(async () => {
+                        await refreshStats();
+                        await refreshCalls();
+                    }, 2000);
+                } else {
+                    showResult(resultDiv, 'error', 
+                        `❌ Failed to discover and exit calls<br><br>${data.error || data.detail || JSON.stringify(data)}`
+                    );
+                }
+            } catch (error) {
+                showResult(resultDiv, 'error', 
+                    `❌ Error: ${error.message}`
+                );
+            }
+        }
+        
+        function showResult(element, type, message) {
+            element.className = `result ${type}`;
+            element.innerHTML = message;
+            element.style.display = 'block';
+        }
+        
+        // Check API status on load
+        window.onload = async function() {
+            try {
+                const response = await fetch('/');
+                const data = await response.json();
+                console.log('Bot API Status:', data);
+                
+                // Load stats automatically
+                await refreshStats();
+            } catch (error) {
+                console.error('Failed to connect to bot API:', error);
+            }
+        };
+    </script>
+</body>
+</html>
