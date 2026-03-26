@@ -6,7 +6,7 @@ pydantic-settings==2.1.0
 
 # Microsoft Graph and Auth
 msal==1.26.0
-requests==2.31.0
+requests==2.33.0
 httpx==0.26.0
 
 # Bot Framework
