@@ -18,5 +18,5 @@ aiohttp==3.9.1
 redis==5.0.1
 
 # Utilities
-python-dotenv==1.0.0
+python-dotenv==1.2.2
 python-dateutil==2.8.2
